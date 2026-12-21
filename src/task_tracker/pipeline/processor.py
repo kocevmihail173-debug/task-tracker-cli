@@ -1,5 +1,6 @@
 """Задание 4. Конвейер фильтрации задач с выводом каждого шага."""
 
+import logging
 from collections.abc import Callable, Iterator
 
 
@@ -17,6 +18,8 @@ class TaskPipeline:
         result = list(tasks)
         for filter_func in self._filters:
             result = filter_func(result)
+            logging.info("Применён фильтр %s, осталось задач: %d",
+                         filter_func.__name__, len(result))
             print(f"{filter_func.__name__} (осталось задач: {len(result)}): {result}")
         return result
 
