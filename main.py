@@ -1,6 +1,7 @@
 """Консольная программа для обработки задач."""
 import logging
 from task_tracker import __version__
+from task_tracker.display import status_name, task_table
 
 import argparse
 import sys
@@ -120,6 +121,17 @@ def build_filters(args: argparse.Namespace) -> list:
 
     return filters
 
+def filter_label(name: str, args: argparse.Namespace) -> str:
+    """Показывает условие фильтра вместе с выбранным значением."""
+    if name == "filter_by_priority":
+        return f"Приоритет от {args.min_priority}"
+    if name == "filter_by_status":
+        return f"Статус: {status_name(args.status)}"
+    if name == "filter_by_deadline":
+        return f"Дней до срока: от 0 до {args.days_left}"
+    return name
+
+
 def mode_process(data: list[dict], args: argparse.Namespace) -> list[dict]:
     """Обрабатывает задачи через конвейер фильтров."""
 
@@ -131,7 +143,7 @@ def mode_process(data: list[dict], args: argparse.Namespace) -> list[dict]:
     pipeline = TaskPipeline(filters)
 
     if args.verbose:
-        return pipeline.process(data)
+        return pipeline.process(data, label=lambda name: filter_label(name, args))
 
     with redirect_stdout(None):
         return pipeline.process(data)
@@ -148,11 +160,12 @@ def mode_analyze(data: list[dict], args: argparse.Namespace) -> None:
                      filter_func.__name__, len(board))
 
         if args.verbose:
-            print("Применён фильтр:", filter_func.__name__)
-            print("Осталось задач:", len(board))
+            print(f"  {filter_label(filter_func.__name__, args)} | осталось задач: {len(board)}")
 
+    print()
     print(board)
-    print("История операций:", board.history())
+    history = [filter_label(name, args) for name in board.history()]
+    print("\nИстория фильтров:", " -> ".join(history) or "нет")
 
 def mode_stats(data: list[dict], args: argparse.Namespace) -> None:
     """Выводит статистику по задачам."""
@@ -160,8 +173,11 @@ def mode_stats(data: list[dict], args: argparse.Namespace) -> None:
     tasks = mode_process(data, args)
     board = TaskBoard(tasks)
 
+    print("\nСтатистика задач")
     for label, value in board.statistics().items():
-        print(f"{label}: {value}")
+        if isinstance(value, list):
+            value = ", ".join(status_name(item) for item in value)
+        print(f"  {label:<25} {value}")
 
 def load_data(path: Path) -> list[dict]:
     """Загружает задачи из JSON-файла."""
@@ -262,8 +278,8 @@ def run(args: argparse.Namespace) -> int:
         return 3
 
     if args.verbose:
-        print("Загружено задач:", len(data))
-        print("Режим работы:", args.mode)
+        modes = {"process": "Фильтрация", "analyze": "Анализ", "stats": "Сводка"}
+        print(f"\n{modes[args.mode]} | загружено задач: {len(data)}")
 
     if args.mode == "process":
         result = mode_process(data, args)
@@ -280,7 +296,11 @@ def run(args: argparse.Namespace) -> int:
             print("Ошибка записи файла:", error, file=sys.stderr)
             return 2
 
-        print("Результат сохранён:", output_path)
+        if args.verbose:
+            print()
+            print(task_table(result))
+            print()
+        print(f"Сохранено задач: {len(result)} | Файл: {output_path}")
 
     elif args.mode == "analyze":
         mode_analyze(data, args)

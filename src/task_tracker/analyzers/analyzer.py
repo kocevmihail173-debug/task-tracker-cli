@@ -1,6 +1,7 @@
 """Задание 3. Доска задач с историей фильтрации."""
 
 from collections.abc import Callable
+from ..display import task_table
 
 
 class TaskBoard:
@@ -22,13 +23,10 @@ class TaskBoard:
 
     def __str__(self) -> str:
         """Возвращает количество задач и описание первых трёх задач."""
-        rows = [f"Доска задач (всего: {len(self)})"]
-        for task in self._tasks[:3]:
-            rows.append(
-                f"- {task['title']} | приоритет {task['priority']} | "
-                f"статус {task['status']} | срок {task['deadline']:%d.%m.%Y}"
-            )
-        return "\n".join(rows)
+        heading = f"Задач на доске: {len(self)}"
+        if len(self) > 3:
+            heading += " (показаны первые 3)"
+        return heading + "\n" + task_table(self._tasks[:3])
 
     def history(self) -> list[str]:
         """Возвращает копию списка названий применённых фильтров."""
