@@ -86,17 +86,46 @@ export PYTHONPATH=src
 
 ## 5. Примеры запуска
 
-Получение справки:
+### Демонстрация в PowerShell
 
-```bash
+Выполняйте команды по порядку из корня проекта в одном окне PowerShell.
+
+**1. Настроить путь к пакету и показать справку**
+
+```powershell
+$env:PYTHONPATH = "src"
 python main.py --help
 ```
 
-Фильтрация задач по приоритету:
+**2. Показать входной файл**
 
-```bash
+```powershell
+Get-Content data/input.json -Encoding UTF8
+```
+
+**3. Оставить задачи с приоритетом от 3 включительно и показать подробный вывод**
+
+```powershell
 python main.py -i data/input.json -m process --min-priority 3 -v
 ```
+
+**4. Показать выходной файл**
+
+```powershell
+Get-Content data/output.json -Encoding UTF8
+```
+
+В примере из пяти задач остаются три с приоритетами 5, 4 и 5.
+
+**5. Запустить все тесты**
+
+```powershell
+python -m unittest discover tests -v
+```
+
+### Дополнительные примеры
+
+При повторном запуске режима `process` с тем же путём программа перезапишет выходной файл.
 
 Фильтрация по статусу:
 
