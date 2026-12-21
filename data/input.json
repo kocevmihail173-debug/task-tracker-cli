@@ -1,0 +1,32 @@
+[
+    {
+        "title": "Сделать лабораторную по Python",
+        "priority": 5,
+        "status": "new",
+        "deadline": "2026-12-25"
+    },
+    {
+        "title": "Подготовиться к экзамену",
+        "priority": 4,
+        "status": "in_progress",
+        "deadline": "2026-12-28"
+    },
+    {
+        "title": "Купить продукты",
+        "priority": 2,
+        "status": "done",
+        "deadline": "2026-12-22"
+    },
+    {
+        "title": "Сдать лабораторную по ОС",
+        "priority": 5,
+        "status": "done",
+        "deadline": "2026-12-24"
+    },
+    {
+        "title": "Посмотреть фильм",
+        "priority": 1,
+        "status": "new",
+        "deadline": "2026-12-30"
+    }
+]
