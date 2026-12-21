@@ -1,7 +1,7 @@
 # Task Tracker CLI
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
-![Tests](https://img.shields.io/badge/tests-12%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-16%20passed-brightgreen)
 
 Консольная программа для фильтрации, анализа и получения
 статистики по задачам. Разработана в рамках лабораторной
@@ -44,6 +44,7 @@ task-tracker-cli/
 │           └── processor.py
 ├── tests/
 │   ├── __init__.py
+│   ├── test_cli.py
 │   ├── test_analyzers.py
 │   ├── test_decorators.py
 │   ├── test_factories.py
@@ -51,6 +52,7 @@ task-tracker-cli/
 ├── .gitignore
 ├── LICENSE
 ├── requirements.txt
+├── REPORT.md
 ├── README.md
 └── main.py
 ```
@@ -158,7 +160,7 @@ python main.py -i data/input.json -m stats
 | --verbose | -v | bool | False | Подробный вывод |
 | --min-priority | - | int | None | Минимальный приоритет |
 | --status | - | str | None | Статус задачи |
-| --days-left | - | int | None | Количество дней до срока |
+| --days-left | - | int | None | Дней от сегодня до срока включительно, 0 означает сегодня |
 | --help | -h | - | - | Справка |
 
 ## 8. Режимы работы
@@ -193,7 +195,7 @@ python main.py -i data/input.json -m stats
 python -m unittest discover tests -v
 ```
 
-Всего реализовано 12 тестов для четырёх подпакетов.
+Всего реализовано 16 тестов для четырёх подпакетов и аргументов CLI.
 
 ## 10. Логирование и обработка ошибок
 
