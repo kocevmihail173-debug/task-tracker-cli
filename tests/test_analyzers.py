@@ -32,3 +32,20 @@ class TestAnalyzers(unittest.TestCase):
         board(create_priority_filter(3))
 
         self.assertEqual(board.history(), ["filter_by_priority"])
+
+    def test_statistics(self):
+        board = TaskBoard([
+            {"priority": 2, "status": "new"},
+            {"priority": 5, "status": "done"},
+            {"priority": 3, "status": "new"},
+        ])
+        self.assertEqual(board.statistics(), {
+            "Количество задач": 3,
+            "Минимальный приоритет": 2,
+            "Максимальный приоритет": 5,
+            "Средний приоритет": 3.33,
+            "Уникальные статусы": ["done", "new"],
+        })
+
+    def test_empty_statistics(self):
+        self.assertEqual(TaskBoard([]).statistics(), {"Количество задач": 0})

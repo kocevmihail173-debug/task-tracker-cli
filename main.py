@@ -35,7 +35,14 @@ def parse_args() -> argparse.Namespace:
     """Разбирает аргументы командной строки."""
 
     parser = argparse.ArgumentParser(
-        description="Программа для обработки задач"
+        description="Программа для обработки задач",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Примеры запуска\n"
+            "  python main.py -i data/input.json -m process --min-priority 3 -v\n"
+            "  python main.py -i data/input.json -m analyze --status done\n"
+            "  python main.py -i data/input.json -m stats --days-left 7"
+        )
     )
 
     parser.add_argument(
@@ -87,7 +94,11 @@ def parse_args() -> argparse.Namespace:
         help="Количество дней до дедлайна"
     )
 
-    return parser.parse_args()
+    args = parser.parse_args()
+    max_days = (date.max - date.today()).days
+    if args.days_left is not None and not 0 <= args.days_left <= max_days:
+        parser.error(f"--days-left должен быть в диапазоне от 0 до {max_days}")
+    return args
 
 def build_filters(args: argparse.Namespace) -> list:
     """Создаёт список фильтров по аргументам."""
@@ -149,18 +160,8 @@ def mode_stats(data: list[dict], args: argparse.Namespace) -> None:
     tasks = mode_process(data, args)
     board = TaskBoard(tasks)
 
-    print("Количество задач:", len(board))
-
-    if not tasks:
-        return
-
-    priorities = [task["priority"] for task in tasks]
-    statuses = {task["status"] for task in tasks}
-
-    print("Минимальный приоритет:", min(priorities))
-    print("Максимальный приоритет:", max(priorities))
-    print("Средний приоритет:", round(sum(priorities) / len(tasks), 2))
-    print("Уникальные статусы:", sorted(statuses))
+    for label, value in board.statistics().items():
+        print(f"{label}: {value}")
 
 def load_data(path: Path) -> list[dict]:
     """Загружает задачи из JSON-файла."""

@@ -33,3 +33,16 @@ class TaskBoard:
     def history(self) -> list[str]:
         """Возвращает копию списка названий применённых фильтров."""
         return self._history.copy()
+
+    def statistics(self) -> dict:
+        """Возвращает сводку по задачам после фильтрации."""
+        result = {"Количество задач": len(self)}
+        if not self._tasks:
+            return result
+
+        priorities = [task["priority"] for task in self._tasks]
+        result["Минимальный приоритет"] = min(priorities)
+        result["Максимальный приоритет"] = max(priorities)
+        result["Средний приоритет"] = round(sum(priorities) / len(self), 2)
+        result["Уникальные статусы"] = sorted({task["status"] for task in self._tasks})
+        return result
