@@ -1,11 +1,11 @@
 # Task Tracker CLI
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
-![Tests](https://img.shields.io/badge/tests-16%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-41%20passed-brightgreen)
 
 Консольная программа для фильтрации, анализа и получения
 статистики по задачам. Разработана в рамках лабораторной
-работ № 10 и 11 по Python.
+работ № 10, 11 и 12 по Python.
 
 [Репозиторий GitHub](https://github.com/kocevmihail173-debug/task-tracker-cli)
 
@@ -47,6 +47,8 @@ task-tracker-cli/
 ├── benchmark.py
 ├── tests/
 │   ├── __init__.py
+│   ├── conftest.py
+│   ├── test_edge_cases.py
 │   ├── test_cli.py
 │   ├── test_analyzers.py
 │   ├── test_decorators.py
@@ -64,7 +66,7 @@ task-tracker-cli/
 
 Требуется Python версии 3.10 или выше.
 
-Используются только модули стандартной библиотеки Python.
+Для запуска основной программы достаточно стандартной библиотеки Python.
 
 Клонирование репозитория:
 
@@ -110,7 +112,7 @@ Get-Content data/output.json -Encoding UTF8
 **5. Запустить все тесты**
 
 ```powershell
-python -m unittest discover -s tests -t . -v
+python -m pytest tests/ -v
 ```
 
 ### Дополнительные примеры
@@ -206,15 +208,24 @@ python main.py -i data/input.json -m stats
 
 ## 9. Тестирование
 
-Для тестирования используется библиотека unittest.
+Для программы достаточно стандартной библиотеки. Для тестов ЛР12 нужны pytest и coverage. pytest запускает и прежние проверки unittest.
 
-Запуск прежних тестов ЛР10 в PowerShell:
+~~~powershell
+python -m pip install -r requirements.txt
+python -m pytest tests/ -v
+~~~
 
-```bash
-python -m unittest discover -s tests -t . -v
-```
+Фикстура tasks в tests/conftest.py создаёт две задачи для каждого теста, который её запрашивает. В test_factories.py один тест проверяет три разных порога. В test_edge_cases.py проверяются пустой список, один элемент, ошибки данных и отсутствие файла.
 
-Всего реализовано 16 тестов для четырёх подпакетов и аргументов CLI.
+### Покрытие кода
+
+~~~powershell
+python -m coverage run -m pytest tests/ -v
+python -m coverage report
+python -m coverage html
+~~~
+
+41 тест прошёл, покрытие 92%. [Отчёт](REPORT_COVERAGE.md). После последней команды открыть htmlcov/index.html.
 
 ## 10. Логирование и обработка ошибок
 

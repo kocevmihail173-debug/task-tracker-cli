@@ -1,0 +1,5 @@
+[run]
+source = src/task_tracker, main
+
+[report]
+show_missing = True
