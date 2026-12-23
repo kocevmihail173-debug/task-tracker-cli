@@ -5,7 +5,7 @@
 
 Консольная программа для фильтрации, анализа и получения
 статистики по задачам. Разработана в рамках лабораторной
-работы № 10 по Python.
+работ № 10 и 11 по Python.
 
 [Репозиторий GitHub](https://github.com/kocevmihail173-debug/task-tracker-cli)
 
@@ -30,6 +30,7 @@ task-tracker-cli/
 ├── src/
 │   └── task_tracker/
 │       ├── __init__.py
+│       ├── logger.py
 │       ├── analyzers/
 │       │   ├── __init__.py
 │       │   └── analyzer.py
@@ -42,6 +43,8 @@ task-tracker-cli/
 │       └── pipeline/
 │           ├── __init__.py
 │           └── processor.py
+├── debugging/
+├── benchmark.py
 ├── tests/
 │   ├── __init__.py
 │   ├── test_cli.py
@@ -70,19 +73,7 @@ git clone https://github.com/kocevmihail173-debug/task-tracker-cli.git
 cd task-tracker-cli
 ```
 
-Настройка пути к пакету в Windows PowerShell:
-
-```powershell
-$env:PYTHONPATH = "src"
-```
-
-В Linux и Git Bash:
-
-```bash
-export PYTHONPATH=src
-```
-
-Настройку пути необходимо выполнять при открытии нового терминала.
+Запускать команды из корня проекта. Путь к src задаётся автоматически.
 
 ## 5. Примеры запуска
 
@@ -90,10 +81,9 @@ export PYTHONPATH=src
 
 Выполняйте команды по порядку из корня проекта в одном окне PowerShell.
 
-**1. Настроить путь к пакету и показать справку**
+**1. Показать справку**
 
 ```powershell
-$env:PYTHONPATH = "src"
 python main.py --help
 ```
 
@@ -120,7 +110,7 @@ Get-Content data/output.json -Encoding UTF8
 **5. Запустить все тесты**
 
 ```powershell
-python -m unittest discover tests -v
+python -m unittest discover -s tests -t . -v
 ```
 
 ### Дополнительные примеры
@@ -218,10 +208,10 @@ python main.py -i data/input.json -m stats
 
 Для тестирования используется библиотека unittest.
 
-Запуск всех тестов после настройки PYTHONPATH:
+Запуск прежних тестов ЛР10 в PowerShell:
 
 ```bash
-python -m unittest discover tests -v
+python -m unittest discover -s tests -t . -v
 ```
 
 Всего реализовано 16 тестов для четырёх подпакетов и аргументов CLI.
@@ -236,6 +226,33 @@ python -m unittest discover tests -v
 | 1 | Ошибка чтения файла |
 | 2 | Ошибка записи файла или аргументов |
 | 3 | Ошибка формата данных |
+
+## ЛР11. Логирование
+
+~~~powershell
+python main.py -i data/input.json --min-priority 5
+python main.py -i data/input.json --min-priority 5 -v
+Get-Content data/app.log -Encoding UTF8 -Tail 10
+~~~
+
+INFO показывает ход работы, WARNING - предупреждения, ERROR - ошибки. С -v видны и сообщения DEBUG. В файл все уровни дописываются при каждом запуске обработки.
+
+## Отладка
+
+Открыть debugging/bug.py в VS Code. Поставить точку слева от строки 193. F5 - Python File, F11 - войти в фильтр, F10 - сделать шаг. На строке 194 проверить result. [Таблица семи ошибок](REPORT_DEBUGGING.md).
+
+~~~powershell
+python debugging/fixed_closure_2.py
+~~~
+
+## Профилирование
+
+~~~powershell
+python benchmark.py
+python -m cProfile -s cumulative main.py -i data/input.json --min-priority 5
+~~~
+
+Первая команда сравнивает режимы через timeit и показывает пять функций по cProfile. Вторая измеряет запуск всей программы с импортами и файлами. [Результаты](REPORT_PROFILING.md).
 
 ## 11. Автор
 
