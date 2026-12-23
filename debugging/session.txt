@@ -1,0 +1,12 @@
+193 [t["priority"] for t in TASKS] = [5, 7, 3, 5, 9, 4] stepIn
+31 min_priority = 5 next
+193 [t["priority"] for t in TASKS] = [5, 7, 3, 5, 9, 4] stepIn
+194 [t["priority"] for t in result] = [5, 3, 5, 4] continue
+200 (repr(TASKS[0]["status"]),len(result)) = ("'open '", 4) continue
+47 tasks[-1] = {'title': 'Задача без дедлайна', 'priority': 4, 'status': 'open'} continue
+47 tasks[-1] = {'title': 'Задача без дедлайна', 'priority': 4, 'status': 'open'} continue
+57 f.__name__ = "status_filter('open')" continue
+57 f.__name__ = 'priority_filter(>=5)' continue
+221 (board._tasks is TASKS,len(board)) = (True, 7) continue
+227 board2._history = [] continue
+157 (f.__name__,len(self._filters)) = ('priority_filter(>=5)', 2) disconnect
