@@ -1,7 +1,5 @@
 """Консольная программа для обработки задач."""
 import logging
-from task_tracker import __version__
-from task_tracker.display import status_name, task_table
 
 import argparse
 import sys
@@ -9,6 +7,10 @@ import json
 from pathlib import Path
 from datetime import date
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+
+from task_tracker import __version__
+from task_tracker.display import status_name, task_table
 from task_tracker.analyzers import TaskBoard
 from task_tracker.pipeline import TaskPipeline
 from task_tracker.factories import (
@@ -16,21 +18,8 @@ from task_tracker.factories import (
     create_status_filter,
     create_deadline_filter,
 )
-from contextlib import redirect_stdout
+from task_tracker.logger import setup_logging
 
-def setup_logging() -> None:
-    """Настраивает журнал работы программы."""
-
-    Path("data").mkdir(parents=True, exist_ok=True)
-
-    logging.basicConfig(
-        filename=Path("data") / "app.log",
-        filemode="a",
-        encoding="utf-8",
-        level=logging.INFO,
-        format="[%(asctime)s] [%(levelname)s] %(message)s",
-        datefmt="%Y-%m-%d %H:%M:%S"
-    )
 
 def parse_args() -> argparse.Namespace:
     """Разбирает аргументы командной строки."""
@@ -116,7 +105,6 @@ def build_filters(args: argparse.Namespace) -> list:
         filters.append(create_deadline_filter(args.days_left))
 
     if not filters:
-        print("Предупреждение: фильтры не заданы")
         logging.warning("Фильтры не заданы")
 
     return filters
@@ -142,11 +130,8 @@ def mode_process(data: list[dict], args: argparse.Namespace) -> list[dict]:
 
     pipeline = TaskPipeline(filters)
 
-    if args.verbose:
-        return pipeline.process(data, label=lambda name: filter_label(name, args))
+    return pipeline.process(data, label=lambda name: filter_label(name, args))
 
-    with redirect_stdout(None):
-        return pipeline.process(data)
 
 def mode_analyze(data: list[dict], args: argparse.Namespace) -> None:
     """Анализирует задачи и выводит историю фильтрации."""
@@ -156,16 +141,11 @@ def mode_analyze(data: list[dict], args: argparse.Namespace) -> None:
 
     for filter_func in filters:
         board(filter_func)
-        logging.info("Применён фильтр %s, осталось задач: %d",
-                     filter_func.__name__, len(board))
+        logging.debug("%s | осталось задач: %d", filter_label(filter_func.__name__, args), len(board))
 
-        if args.verbose:
-            print(f"  {filter_label(filter_func.__name__, args)} | осталось задач: {len(board)}")
-
-    print()
-    print(board)
+    logging.info("%s", board)
     history = [filter_label(name, args) for name in board.history()]
-    print("\nИстория фильтров:", " -> ".join(history) or "нет")
+    logging.info("История фильтров: %s", " -> ".join(history) or "нет")
 
 def mode_stats(data: list[dict], args: argparse.Namespace) -> None:
     """Выводит статистику по задачам."""
@@ -173,11 +153,11 @@ def mode_stats(data: list[dict], args: argparse.Namespace) -> None:
     tasks = mode_process(data, args)
     board = TaskBoard(tasks)
 
-    print("\nСтатистика задач")
+    logging.info("\nСтатистика задач")
     for label, value in board.statistics().items():
         if isinstance(value, list):
             value = ", ".join(status_name(item) for item in value)
-        print(f"  {label:<25} {value}")
+        logging.info(f"  {label:<25} {value}")
 
 def load_data(path: Path) -> list[dict]:
     """Загружает задачи из JSON-файла."""
@@ -191,7 +171,6 @@ def load_data(path: Path) -> list[dict]:
     text = path.read_text(encoding="utf-8")
 
     if not text.strip():
-        print("Предупреждение: файл пустой")
         logging.warning("Файл пустой: %s", path)
         return []
 
@@ -230,22 +209,15 @@ def save_data(path: Path, data: list[dict]) -> None:
 def main() -> int:
     """Запускает программу и возвращает код выхода."""
 
+    args = parse_args()
     try:
-        setup_logging()
+        setup_logging(args.verbose)
     except OSError as error:
-        print("Не удалось открыть журнал:", error, file=sys.stderr)
+        logging.error("Не удалось открыть журнал: %s", error)
         return 2
 
     logging.info("Запуск программы, версия %s", __version__)
-    try:
-        args = parse_args()
-    except SystemExit as error:
-        if error.code:
-            logging.error("Ошибка аргументов: %s", sys.argv[1:])
-        logging.info("Завершение программы, код %s", error.code)
-        raise
-
-    logging.info("Аргументы: %s", vars(args))
+    logging.debug("Аргументы: %s", vars(args))
     code = run(args)
     logging.info("Завершение программы, код %d", code)
     return code
@@ -262,24 +234,16 @@ def run(args: argparse.Namespace) -> int:
         logging.info("Загружен файл %s, задач: %d", input_path, len(data))
     except PermissionError:
         logging.error("Нет прав на чтение файла: %s", input_path)
-        print("Нет прав на чтение файла:", input_path, file=sys.stderr)
         return 1
     except OSError as error:
         logging.error("Ошибка чтения файла %s: %s", input_path, error)
-        print("Ошибка чтения файла:", error, file=sys.stderr)
         return 1
     except json.JSONDecodeError as error:
         logging.error("Некорректный JSON в %s: %s", input_path, error)
-        print(f"Некорректный JSON в {input_path}, строка {error.lineno}", file=sys.stderr)
         return 3
     except ValueError as error:
         logging.error("Ошибка формата данных в %s: %s", input_path, error)
-        print("Ошибка формата данных:", error, file=sys.stderr)
         return 3
-
-    if args.verbose:
-        modes = {"process": "Фильтрация", "analyze": "Анализ", "stats": "Сводка"}
-        print(f"\n{modes[args.mode]} | загружено задач: {len(data)}")
 
     if args.mode == "process":
         result = mode_process(data, args)
@@ -289,18 +253,13 @@ def run(args: argparse.Namespace) -> int:
             logging.info("Результат сохранён: %s, задач: %d", output_path, len(result))
         except PermissionError:
             logging.error("Нет прав на запись: %s", output_path)
-            print("Нет прав на запись:", output_path, file=sys.stderr)
             return 2
         except OSError as error:
             logging.error("Ошибка записи файла %s: %s", output_path, error)
-            print("Ошибка записи файла:", error, file=sys.stderr)
             return 2
 
         if args.verbose:
-            print()
-            print(task_table(result))
-            print()
-        print(f"Сохранено задач: {len(result)} | Файл: {output_path}")
+            logging.debug("\n%s", task_table(result))
 
     elif args.mode == "analyze":
         mode_analyze(data, args)

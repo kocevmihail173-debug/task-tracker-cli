@@ -20,9 +20,8 @@ class TaskPipeline:
         result = list(tasks)
         for filter_func in self._filters:
             result = filter_func(result)
-            logging.info("Применён фильтр %s, осталось задач: %d",
-                         filter_func.__name__, len(result))
-            print(f"  {label(filter_func.__name__)} | осталось задач: {len(result)}")
+            logging.debug("%s | осталось задач: %d", label(filter_func.__name__), len(result))
+
         return result
 
     def __len__(self) -> int:

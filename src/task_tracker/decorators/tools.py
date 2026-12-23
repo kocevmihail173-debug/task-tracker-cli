@@ -1,6 +1,7 @@
 """Задание 2. Декораторы для функций, которые работают с задачами."""
 
 import functools
+import logging
 from collections.abc import Callable
 from typing import Any
 
@@ -11,9 +12,9 @@ def log_calls(func: Callable[..., Any]) -> Callable[..., Any]:
     @functools.wraps(func)
     def wrapper(*args: Any, **kwargs: Any) -> Any:
         """Выводит информацию о вызове исходной функции."""
-        print(f"[LOG] Вызов {func.__name__!r}: args={args!r}, kwargs={kwargs!r}")
+        logging.debug("Вызов %s: args=%r, kwargs=%r", func.__name__, args, kwargs)
         result = func(*args, **kwargs)
-        print(f"[LOG] Результат: {result!r}")
+        logging.debug("Результат: %r", result)
         return result
 
     return wrapper
