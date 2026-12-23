@@ -49,3 +49,16 @@ class TestAnalyzers(unittest.TestCase):
 
     def test_empty_statistics(self):
         self.assertEqual(TaskBoard([]).statistics(), {"Количество задач": 0})
+
+
+def test_board_text(tasks):
+    board = TaskBoard(tasks)
+    assert "Задач на доске: 2" in str(board)
+    assert "Отчёт" in str(board)
+
+
+def test_history_copy(tasks):
+    board = TaskBoard(tasks)
+    board(create_priority_filter(5))
+    board.history().clear()
+    assert board.history() == ["filter_by_priority"]

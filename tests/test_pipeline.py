@@ -37,3 +37,15 @@ class TestPipeline(unittest.TestCase):
         pipeline = TaskPipeline([])
 
         self.assertEqual(pipeline.process(tasks), tasks)
+
+def test_iteration():
+    filters = [create_priority_filter(3), create_status_filter("done")]
+    assert list(TaskPipeline(filters)) == filters
+
+
+def test_order(tasks):
+    def first(items):
+        return items[:1]
+
+    pipeline = TaskPipeline([create_status_filter("done"), first])
+    assert pipeline.process(tasks) == [tasks[1]]
